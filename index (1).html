@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gan's Pizzeria | Spin a Pizza</title>
+<meta name="description" content="Spin the reels and build a pizza at Gan's Pizzeria.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --oat:#f4eee3; --sand:#e9dfce; --latte:#cdbb9f; --line:#d9ccb6; --espresso:#3a2f28; --mocha:#7b6a5a; --sage:#8a9275;
+  --display:'Fraunces',Georgia,serif;
+  --body:'DM Sans',system-ui,-apple-system,sans-serif;
+  --H:84px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--oat);color:var(--espresso);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding:max(28px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+header{text-align:center;margin:18px 0 28px}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(40px,11vw,64px);letter-spacing:-.02em;line-height:1}
+header p{font-size:13px;letter-spacing:.32em;color:var(--mocha);margin-top:10px;padding-left:.32em}
+.tag{color:var(--mocha);margin-top:14px}
+
+.cab{width:100%;max-width:920px;padding:22px 16px 28px;border-radius:28px;background:var(--sand);border:1px solid var(--line);
+  box-shadow:0 1px 0 #fff8 inset,0 24px 50px -28px rgba(58,47,40,.35);transition:background .6s}
+.cab.win{background:#eadcc0}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(min-width:760px){.reels{grid-template-columns:repeat(6,1fr)}:root{--H:104px}}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lab{font-size:12px;font-weight:500;letter-spacing:.08em;text-align:center;color:var(--mocha)}
+
+header{margin:8px 0 26px}
+.logo{display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,34px)}
+.chef{height:clamp(170px,44vw,250px);width:auto;filter:drop-shadow(0 8px 10px rgba(58,47,40,.18));transform:rotate(-2deg)}
+.mark{text-align:left}
+.mark h1{font-size:clamp(54px,16vw,100px);letter-spacing:-.03em;line-height:.9}
+.rule{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--mocha);font-size:clamp(11px,3vw,14px);letter-spacing:.4em}
+.rule::before,.rule::after{content:"";height:1px;background:var(--latte);flex:0 0 14px}
+.rule::after{flex:1}
+.est{margin-top:14px;font-family:var(--display);font-style:italic;color:var(--mocha);font-size:clamp(15px,4vw,19px)}
+
+.picker{width:100%;max-width:920px;margin:0 0 18px;display:grid;gap:16px;padding:20px 20px 18px;border-radius:24px;background:#fbf8f1;border:1px solid var(--line)}
+@media(min-width:760px){.picker{grid-template-columns:1fr 1.6fr}}
+.q{font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:-.01em;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 14px var(--body);padding:9px 16px;border-radius:999px;cursor:pointer;background:transparent;color:var(--espresso);border:1px solid var(--latte);transition:all .15s}
+.chip:hover{border-color:var(--espresso)}
+.chip[aria-pressed=true]{background:var(--espresso);color:var(--oat);border-color:var(--espresso)}
+.chip:focus-visible{outline:2px solid var(--espresso);outline-offset:3px}
+.mood{margin-top:10px;font-size:14px;color:var(--sage);font-weight:500}
+.cheer{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:0;z-index:8;display:flex;align-items:flex-end;gap:2px;pointer-events:none;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,1.2,.3,1)}
+.cheer.show{transform:translateY(0)}
+.cheer img{height:clamp(190px,34vh,280px);width:auto;filter:drop-shadow(0 8px 12px rgba(58,47,40,.25))}
+.cheer p{background:var(--espresso);color:var(--oat);font-family:var(--display);padding:10px 16px;border-radius:18px 18px 4px 18px;margin-bottom:clamp(120px,26vh,210px);font-size:17px;max-width:170px}
+@media(prefers-reduced-motion:reduce){.cheer{transition:none}}
+.strip.blur{filter:blur(1.4px)}
+.win-box.pop{animation:pop .35s ease-out}
+@keyframes pop{40%{transform:scale(1.07);background:#fff}}
+.near{margin-top:14px;padding:10px 14px;border-radius:14px;background:var(--oat);font-size:14px;color:var(--espresso)}
+.stats{font-size:13px;color:var(--mocha);letter-spacing:.04em}
+.order{display:block;width:max-content;margin:16px auto 0;padding:12px 24px;border-radius:999px;background:var(--sage);color:#fff;text-decoration:none;font-weight:500;font-size:15px}
+.order:focus-visible{outline:2px solid var(--espresso);outline-offset:3px}
+.win-box{position:relative;height:var(--H);overflow:hidden;border-radius:16px;background:#fbf8f1;border:1px solid var(--line)}
+.win-box::before,.win-box::after{content:"";position:absolute;left:0;right:0;height:26%;z-index:2;pointer-events:none}
+.win-box::before{top:0;background:linear-gradient(#fbf8f1,#fbf8f100)}
+.win-box::after{bottom:0;background:linear-gradient(#fbf8f100,#fbf8f1)}
+.cell{height:var(--H);display:flex;align-items:center;justify-content:center;padding:6px 8px;text-align:center}
+.cell i{display:none}
+.cell b{font-family:var(--display);font-weight:500;font-size:16px;line-height:1.2;letter-spacing:-.005em}
+@media(min-width:760px){.cell b{font-size:17px}}
+.hold{font:500 12px var(--body);letter-spacing:.06em;padding:8px 0;border-radius:999px;cursor:pointer;background:transparent;color:var(--mocha);border:1px solid var(--latte);transition:all .15s}
+.hold[aria-pressed=true]{background:var(--espresso);color:var(--oat);border-color:var(--espresso)}
+.hold:focus-visible,.spin:focus-visible,.mute:focus-visible,.share:focus-visible{outline:2px solid var(--espresso);outline-offset:3px}
+
+.ctrl{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:26px}
+.spin{font:500 17px var(--body);letter-spacing:.14em;padding:16px 64px 16px 66px;border-radius:999px;cursor:pointer;background:var(--espresso);color:var(--oat);border:0;transition:transform .1s,opacity .2s}
+.spin:active:not(:disabled){transform:scale(.97)}
+.spin:disabled{opacity:.5;cursor:default}
+.hint{color:var(--mocha);font-size:14px}
+
+.ticket{width:100%;max-width:480px;margin:28px auto 0;background:#fbf8f1;border:1px solid var(--line);padding:26px 26px 22px;text-align:center;min-height:140px;border-radius:20px}
+.ticket .big{font-family:var(--display);font-weight:500;font-size:clamp(24px,6vw,30px);line-height:1.15;letter-spacing:-.01em}
+.ticket .jp{font-size:12px;font-weight:500;letter-spacing:.22em;color:var(--sage);margin-bottom:6px}
+.ticket ul{list-style:none;padding:0;margin:18px 0 0}
+.ticket li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.ticket li span:first-child{color:var(--mocha)}
+.ticket li span:last-child{font-weight:500}
+.ticket .empty{color:var(--mocha);padding-top:30px}
+.ticket .sub{color:var(--mocha);margin-top:6px;font-size:15px}
+.share{margin-top:16px;font:500 13px var(--body);letter-spacing:.06em;padding:10px 20px;border-radius:999px;cursor:pointer;background:transparent;color:var(--espresso);border:1px solid var(--espresso)}
+
+.mute{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;font:500 12px var(--body);letter-spacing:.04em;background:var(--sand);color:var(--mocha);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;z-index:5}
+footer{margin-top:32px;color:var(--mocha);font-size:13px;text-align:center}
+.bit{position:fixed;top:-20px;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh)}}
+</style>
+</head>
+<body>
+<button class="mute" id="mute" aria-pressed="false">sound on</button>
+
+<header>
+  <div class="logo">
+    <img src="chef.png" alt="Gan the pizza chef holding a pizza" class="chef">
+    <div class="mark">
+      <h1>Gan’s</h1>
+      <div class="rule"><span>PIZZERIA</span></div>
+      <div class="est">Spin to build your pizza</div>
+    </div>
+  </div>
+</header>
+
+<section class="picker" aria-label="Tell Gan what you want">
+  <div>
+    <div class="q">How hungry are you?</div>
+    <div class="chips" data-group="hunger">
+      <button class="chip" aria-pressed="false" data-v="Snack">Just a snack</button>
+      <button class="chip" aria-pressed="false" data-v="Hungry">Pretty hungry</button>
+      <button class="chip" aria-pressed="false" data-v="Starving">Starving</button>
+    </div>
+  </div>
+  <div>
+    <div class="q">What are you craving?</div>
+    <div class="chips" data-group="craving">
+      <button class="chip" aria-pressed="false" data-v="Cheesy">Cheesy</button>
+      <button class="chip" aria-pressed="false" data-v="Spicy">Spicy</button>
+      <button class="chip" aria-pressed="false" data-v="Veggie">Veggie-packed</button>
+      <button class="chip" aria-pressed="false" data-v="Creamy">Rich &amp; creamy</button>
+      <button class="chip" aria-pressed="false" data-v="Surprise">Surprise me</button>
+    </div>
+  </div>
+</section>
+
+<main class="cab" id="cab">
+  <div class="reels" id="reels"></div>
+  <div class="ctrl">
+    <button class="spin" id="spin">Spin</button>
+    <div class="stats" id="stats"></div>
+    <div class="hint">Hold a reel to keep it, then spin the rest.</div>
+  </div>
+</main>
+
+<section class="ticket" id="ticket" aria-live="polite">
+  <div class="empty" id="welcome"></div>
+</section>
+
+<div class="cheer" id="cheer" aria-hidden="true"><p id="quip">Gan approves.</p><img src="chef.png" alt=""></div>
+
+<footer id="foot"></footer>
+
+<script src="config.js"></script>
+<script>
+// ---------- Menu data: edit these lists to change the reels ----------
+// ---------- Brand + theme from config.js ----------
+Object.entries(THEME).forEach(([k,v]) => document.documentElement.style.setProperty(k,v));
+document.querySelector('.mark h1').textContent = BRAND.name;
+document.querySelector('.rule span').textContent = BRAND.sub;
+document.querySelector('.est').textContent = BRAND.tagline;
+document.title = BRAND.name + ' ' + BRAND.sub + ' | Spin a Pizza';
+document.getElementById('welcome').textContent = PERSONAL.welcome;
+document.getElementById('foot').textContent = PERSONAL.footer;
+let spins = 0, wins = 0;
+
+// ---------- Build reels ----------
+const reelsEl = document.getElementById('reels');
+const state = REELS.map(r => r.items[Math.floor(Math.random()*r.items.length)]);
+const held = REELS.map(() => false);
+const strips = [];
+const cell = it => `<div class="cell"><i>${it[0]}</i><b>${it[1]}</b></div>`;
+
+REELS.forEach((r, i) => {
+  const col = document.createElement('div'); col.className = 'col';
+  col.innerHTML = `<div class="lab">${r.key}</div>
+    <div class="win-box"><div class="strip">${cell(state[i])}</div></div>
+    <button class="hold" aria-pressed="false" aria-label="Hold ${r.key}">Hold</button>`;
+  const btn = col.querySelector('.hold');
+  btn.onclick = () => { if (busy) return; held[i] = !held[i]; btn.setAttribute('aria-pressed', held[i]); btn.textContent = held[i] ? 'Held' : 'Hold'; tone(held[i]?520:380,.06); };
+  strips.push(col.querySelector('.strip'));
+  reelsEl.appendChild(col);
+});
+
+// ---------- Sound ----------
+let ac, muted = false;
+const muteBtn = document.getElementById('mute');
+muteBtn.onclick = () => { muted = !muted; muteBtn.textContent = muted ? 'sound off' : 'sound on'; muteBtn.setAttribute('aria-pressed', muted); };
+function tone(f, d=.1, type='triangle', t0=0, v=.12){
+  if (muted) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  }catch(e){}
+}
+
+
+// ---------- Mood picker: nudges the reels ----------
+const mood = {hunger:null, craving:null};
+document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', on);
+  mood[g.dataset.group] = on ? b.dataset.v : null;
+  tone(on?560:400,.06,'sine');
+}));
+function choose(i){
+  const items = REELS[i].items;
+  if (i === 0 && mood.hunger) return items.find(x => x[1] === DOUGH_FOR[mood.hunger]);
+  const tags = TAGS[mood.craving];
+  if (!tags) return pick(items);
+  const w = items.map(x => tags.includes(x[1]) ? 4 : 1);
+  let r = Math.random() * w.reduce((a,b) => a+b, 0);
+  for (let k = 0; k < items.length; k++){ if ((r -= w[k]) < 0) return items[k]; }
+  return items[0];
+}
+function cheer(){
+  const c = document.getElementById('cheer');
+  document.getElementById('quip').textContent = pick(QUIPS);
+  c.classList.add('show'); setTimeout(() => c.classList.remove('show'), 3400);
+}
+function moodLine(){
+  const p = [];
+  if (mood.hunger) p.push({Snack:'Just a snack',Hungry:'Pretty hungry',Starving:'Starving'}[mood.hunger]);
+  if (mood.craving) p.push(mood.craving === 'Surprise' ? 'surprise me' : 'craving ' + mood.craving.toLowerCase());
+  return p.length ? `<div class="mood">${p.join(', ')}</div>` : '';
+}
+
+// ---------- Spin ----------
+let busy = false;
+const spinBtn = document.getElementById('spin'), cab = document.getElementById('cab');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .4 : 1;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+function spin(){
+  if (busy) return;
+  busy = true; spinBtn.disabled = true; cab.classList.remove('win');
+  ticket.innerHTML = `<div class="empty">${pick(PERSONAL.spinLines)}</div>`;
+  const H = document.querySelector('.win-box').clientHeight;
+  let done = 0, toSpin = held.filter(h => !h).length;
+  if (!toSpin) { finish(); return; }
+  REELS.forEach((r, i) => {
+    if (held[i]) return;
+    const result = choose(i), n = 14 + i*6;
+    const seq = [state[i]]; for (let k = 1; k < n-1; k++) seq.push(pick(r.items)); seq.push(result);
+    const s = strips[i];
+    s.style.transition = 'none'; s.style.transform = 'translateY(0)';
+    s.innerHTML = seq.map(cell).join('');
+    s.offsetHeight; // reflow
+    const dur = (1.5 + i*.4) * calm;
+    s.classList.add('blur'); s.style.transition = `transform ${dur}s cubic-bezier(.15,.75,.25,1.04)`;
+    s.style.transform = `translateY(${-(n-1)*H}px)`;
+    state[i] = result;
+    setTimeout(() => {
+      s.classList.remove('blur'); s.style.transition = 'none'; s.style.transform = 'translateY(0)'; s.innerHTML = cell(result);
+      const wb = s.parentElement; wb.classList.remove('pop'); void wb.offsetWidth; wb.classList.add('pop'); navigator.vibrate && navigator.vibrate(12);
+      tone(300 + i*70, .1, 'sine', 0, .08);
+      if (++done === toSpin) finish();
+    }, dur*1000 + 60);
+  });
+}
+
+function matches(cond){
+  return Object.entries(cond).every(([i, v]) => state[i][1] === v);
+}
+
+function finish(){
+  const name = state.map(s => s[1]);
+  const jp = JACKPOTS.find(j => matches(j[1]));
+  spins++; if (jp) wins++;
+  document.getElementById('stats').textContent = `Spins ${spins}  |  Jackpots ${wins}`;
+  let near = '';
+  if (!jp) {
+    const opts = [];
+    JACKPOTS.forEach(j => { const miss = Object.keys(j[1]).filter(k => state[k][1] !== j[1][k]); if (miss.length === 1) opts.push([j[0], +miss[0]]); });
+    if (opts.length) { const [n, ri] = pick(opts); near = `<div class="near">So close to <b>${n}</b>. Hold the other reels and re-spin <b>${REELS[ri].key}</b>.</div>`; }
+  }
+  const title = jp ? jp[0] : 'My pizza';
+  ticket.innerHTML = `
+    ${jp ? '<div class="jp">JACKPOT</div>' : ''}
+    <div class="big">${jp ? jp[0] + '!' : 'Your pizza'}</div>
+    <div class="sub">${jp ? (PERSONAL.jackpotNotes[jp[0]] || PERSONAL.jackpotDefault) : pick(PERSONAL.okLines)}</div>
+    ${moodLine()}
+    ${near}
+    <ul>${REELS.map((r,i) => `<li><span>${r.key}</span><span>${name[i]}</span></li>`).join('')}</ul>
+    <button class="share" id="share">Share my pizza</button>`;
+  document.getElementById('share').onclick = () => share(jp ? jp[0] : title, name);
+  if (jp) { win(); cheer(); navigator.vibrate && navigator.vibrate([60,40,60,40,120]); }
+  busy = false; spinBtn.disabled = false;
+}
+
+function win(){
+  cab.classList.add('win');
+  [523,659,784].forEach((f,k) => tone(f,.35,'sine',k*.12,.08));
+  for (let k = 0; k < 70; k++){
+    const b = document.createElement('span'); b.className = 'bit';
+    b.style.background = pick(['#3a2f28','#cdbb9f','#8a9275','#e0c9a0']);
+    b.style.left = Math.random()*100 + 'vw';
+    b.style.animationDuration = (2.2 + Math.random()*2) + 's';
+    b.style.animationDelay = Math.random()*.8 + 's';
+    document.body.appendChild(b); setTimeout(() => b.remove(), 5500);
+  }
+}
+
+function share(title, parts){
+  const text = PERSONAL.shareText.replace('{pizza}', title).replace('{parts}', parts.join(', '));
+  if (navigator.share) navigator.share({title:'Gan’s Pizzeria', text, url: location.href}).catch(()=>{});
+  else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + location.href).then(() => { document.getElementById('share').textContent = 'Copied'; });
+}
+
+spinBtn.onclick = spin;
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body){ e.preventDefault(); spin(); } });
+const ticket = document.getElementById('ticket');
+if (BRAND.orderUrl) { const a = document.createElement('a'); a.className='order'; a.href=BRAND.orderUrl; a.textContent=BRAND.orderLabel; a.target='_blank'; a.rel='noopener'; ticket.after(a); }
+</script>
+</body>
+</html>
