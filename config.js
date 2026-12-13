@@ -67,10 +67,10 @@ const PERSONAL = {
     'Burrata Pizza': 'the creamiest one.',
     'Gora Special': 'a white special, made just right.',
     'Curry Muncher': 'for the ones who love a lil pizzazz.',
-    'Veggie Za': 'fresh, colorful, and gone in miliseconds.',
-    'Classic Cheese': 'simple done right. Gan's best.',
+    'Veggie Za': 'fresh, colorful, and gone in milliseconds.',
+    'Classic Cheese': 'simple done right. the best.',
     'Detroit Style': 'thick, crispy, corner pieces for everyone.'
   },
-  jackpotDefault: 'a 407 Riviera Drive classic. come get one.',
+  jackpotDefault: 'a 407 Riviera Dr. classic. come get one.',
   shareText: 'I spun "{pizza}" at Gan’s Pizzeria: {parts}. Come hungry.'
 };
