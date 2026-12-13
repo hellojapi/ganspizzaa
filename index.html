@@ -7,7 +7,7 @@
 <meta name="description" content="Spin the reels and build a pizza at Gan's Pizzeria.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Playfair+Display:wght@500;600&family=DM+Sans:wght@400;500&family=Noto+Sans+Gurmukhi:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --oat:#f4eee3; --sand:#e9dfce; --latte:#cdbb9f; --line:#d9ccb6; --espresso:#3a2f28; --mocha:#7b6a5a; --sage:#8a9275;
@@ -96,6 +96,30 @@ header{margin:8px 0 26px}
 footer{margin-top:32px;color:var(--mocha);font-size:13px;text-align:center}
 .bit{position:fixed;top:-20px;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:9;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh)}}
+:root{--red:#9b1c1f;--oat:#f6efe2;--sand:#f1e6d3;--latte:#d6bfa4;--line:#e0cdb8;--espresso:#4a1013;--mocha:#7d5c52;--sage:#5f6b34;--display:'Abril Fatface',Georgia,serif;--serif:'Playfair Display',Georgia,serif}
+body{font-family:'DM Sans','Noto Sans Gurmukhi',system-ui,sans-serif;color:var(--oat);
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 30px,transparent 30px 60px),repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 30px,transparent 30px 60px),var(--red)}
+h1{font-weight:400;letter-spacing:-.01em;color:var(--oat);text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.rule{color:var(--oat)}.rule::before,.rule::after{background:rgba(246,239,226,.55)}
+.est{color:var(--oat);font-family:var(--serif);font-weight:500}
+.ticket .big{font-family:var(--display);font-weight:400}
+.cell b{font-family:var(--serif);font-weight:600}
+.lab{font-family:'DM Sans','Noto Sans Gurmukhi',sans-serif;font-weight:500;color:var(--espresso)}
+.slots{display:grid;gap:6px}.slot{display:flex;flex-direction:column;gap:6px;min-width:0}
+.col.multi .cell b{font-size:13px}.col.multi .hold{font-size:11px}
+.cab{border-color:#e6d3b3;background:var(--sand)}
+.cab,.picker,.ticket{color:var(--espresso)}
+.cell{color:var(--espresso)}
+.tee{display:block;width:min(260px,72vw);margin:34px auto 0;transform:rotate(-3deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+footer{color:var(--oat);opacity:.9}
+.mute{background:var(--sand);color:var(--espresso)}
+.reels{grid-template-columns:repeat(6,1fr)}
+.col{grid-column:span 2}.col.multi{grid-column:1/-1}.col:nth-last-child(-n+2):not(.multi){grid-column:span 3}
+@media(min-width:760px){
+  .reels{grid-template-columns:repeat(var(--cols),1fr)}
+  .col,.col.multi,.col:nth-last-child(-n+2):not(.multi){grid-column:span var(--n)}
+  .col.multi .cell b{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -148,6 +172,7 @@ footer{margin-top:32px;color:var(--mocha);font-size:13px;text-align:center}
 
 <div class="cheer" id="cheer" aria-hidden="true"><p id="quip">Gan approves.</p><img src="chef.png" alt=""></div>
 
+<img class="tee" src="gans-tee.png" alt="I heart Gan’s pizza">
 <footer id="foot"></footer>
 
 <script src="config.js"></script>
@@ -165,19 +190,26 @@ let spins = 0, wins = 0;
 
 // ---------- Build reels ----------
 const reelsEl = document.getElementById('reels');
-const state = REELS.map(r => r.items[Math.floor(Math.random()*r.items.length)]);
-const held = REELS.map(() => false);
-const strips = [];
+const SL = r => r.slots || 1;
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const state = REELS.map(r => Array.from({length:SL(r)}, () => rnd(r.items)));
+const flat = []; REELS.forEach((r,i) => { for (let k=0;k<SL(r);k++) flat.push([i,k]); });
+const held = flat.map(() => false), strips = [];
+reelsEl.style.setProperty('--cols', flat.length);
 const cell = it => `<div class="cell"><i>${it[0]}</i><b>${it[1]}</b></div>`;
-
+let fk = 0;
 REELS.forEach((r, i) => {
-  const col = document.createElement('div'); col.className = 'col';
-  col.innerHTML = `<div class="lab">${r.key}</div>
-    <div class="win-box"><div class="strip">${cell(state[i])}</div></div>
-    <button class="hold" aria-pressed="false" aria-label="Hold ${r.key}">Hold</button>`;
-  const btn = col.querySelector('.hold');
-  btn.onclick = () => { if (busy) return; held[i] = !held[i]; btn.setAttribute('aria-pressed', held[i]); btn.textContent = held[i] ? 'Held' : 'Hold'; tone(held[i]?520:380,.06); };
-  strips.push(col.querySelector('.strip'));
+  const col = document.createElement('div');
+  col.className = 'col' + (SL(r) > 1 ? ' multi' : ''); col.style.setProperty('--n', SL(r));
+  col.innerHTML = `<div class="lab">${r.key}</div><div class="slots" style="grid-template-columns:repeat(${SL(r)},1fr)"></div>`;
+  const box = col.querySelector('.slots');
+  for (let k = 0; k < SL(r); k++){
+    const f = fk++, d = document.createElement('div'); d.className = 'slot';
+    d.innerHTML = `<div class="win-box"><div class="strip">${cell(state[i][k])}</div></div><button class="hold" aria-pressed="false" aria-label="Hold ${r.en||r.key}">Hold</button>`;
+    const btn = d.querySelector('.hold');
+    btn.onclick = () => { if (busy) return; held[f] = !held[f]; btn.setAttribute('aria-pressed', held[f]); btn.textContent = held[f] ? 'Held' : 'Hold'; tone(held[f]?520:380,.06); };
+    strips.push(d.querySelector('.strip')); box.appendChild(d);
+  }
   reelsEl.appendChild(col);
 });
 
@@ -207,15 +239,15 @@ document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e =
   mood[g.dataset.group] = on ? b.dataset.v : null;
   tone(on?560:400,.06,'sine');
 }));
-function choose(i){
-  const items = REELS[i].items;
-  if (i === 0 && mood.hunger) return items.find(x => x[1] === DOUGH_FOR[mood.hunger]);
-  const tags = TAGS[mood.craving];
-  if (!tags) return pick(items);
-  const w = items.map(x => tags.includes(x[1]) ? 4 : 1);
+function choose(ri, taken = []){
+  const items = REELS[ri].items;
+  if (ri === 0 && mood.hunger) { const f = items.find(x => x[1] === DOUGH_FOR[mood.hunger]); if (f) return f; }
+  const pool = items.filter(x => x[1] === 'No Topping' || !taken.includes(x[1]));
+  const tags = TAGS[mood.craving] || [];
+  const w = pool.map(x => tags.includes(x[1]) ? 4 : 1);
   let r = Math.random() * w.reduce((a,b) => a+b, 0);
-  for (let k = 0; k < items.length; k++){ if ((r -= w[k]) < 0) return items[k]; }
-  return items[0];
+  for (let k = 0; k < pool.length; k++){ if ((r -= w[k]) < 0) return pool[k]; }
+  return pool[0];
 }
 function cheer(){
   const c = document.getElementById('cheer');
@@ -233,61 +265,62 @@ function moodLine(){
 let busy = false;
 const spinBtn = document.getElementById('spin'), cab = document.getElementById('cab');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .4 : 1;
-const pick = a => a[Math.floor(Math.random()*a.length)];
+const pick = rnd;
 
 function spin(){
   if (busy) return;
   busy = true; spinBtn.disabled = true; cab.classList.remove('win');
   ticket.innerHTML = `<div class="empty">${pick(PERSONAL.spinLines)}</div>`;
   const H = document.querySelector('.win-box').clientHeight;
-  let done = 0, toSpin = held.filter(h => !h).length;
-  if (!toSpin) { finish(); return; }
-  REELS.forEach((r, i) => {
-    if (held[i]) return;
-    const result = choose(i), n = 14 + i*6;
-    const seq = [state[i]]; for (let k = 1; k < n-1; k++) seq.push(pick(r.items)); seq.push(result);
-    const s = strips[i];
+  const todo = flat.map((_, k) => k).filter(k => !held[k]);
+  if (!todo.length) { finish(); return; }
+  let done = 0;
+  todo.forEach(k => {
+    const [ri, si] = flat[k], r = REELS[ri], old = state[ri][si];
+    const taken = state[ri].filter((_, j) => j !== si).map(x => x[1]);
+    const result = choose(ri, taken); state[ri][si] = result;
+    const n = 14 + k*5, seq = [old];
+    for (let j = 1; j < n-1; j++) seq.push(pick(r.items));
+    seq.push(result);
+    const s = strips[k];
     s.style.transition = 'none'; s.style.transform = 'translateY(0)';
-    s.innerHTML = seq.map(cell).join('');
-    s.offsetHeight; // reflow
-    const dur = (1.5 + i*.4) * calm;
+    s.innerHTML = seq.map(cell).join(''); s.offsetHeight;
+    const dur = (1.4 + k*.28) * calm;
     s.classList.add('blur'); s.style.transition = `transform ${dur}s cubic-bezier(.15,.75,.25,1.04)`;
     s.style.transform = `translateY(${-(n-1)*H}px)`;
-    state[i] = result;
     setTimeout(() => {
       s.classList.remove('blur'); s.style.transition = 'none'; s.style.transform = 'translateY(0)'; s.innerHTML = cell(result);
       const wb = s.parentElement; wb.classList.remove('pop'); void wb.offsetWidth; wb.classList.add('pop'); navigator.vibrate && navigator.vibrate(12);
-      tone(300 + i*70, .1, 'sine', 0, .08);
-      if (++done === toSpin) finish();
+      tone(300 + k*45, .1, 'sine', 0, .08);
+      if (++done === todo.length) finish();
     }, dur*1000 + 60);
   });
 }
 
-function matches(cond){
-  return Object.entries(cond).every(([i, v]) => state[i][1] === v);
-}
+const has = (ri, name) => state[ri].some(x => x[1] === name);
+const missing = c => Object.entries(c).flatMap(([ri, w]) => [].concat(w).filter(n => !has(ri, n)).map(() => +ri));
+const label = r => r.en || r.key;
 
 function finish(){
-  const name = state.map(s => s[1]);
-  const jp = JACKPOTS.find(j => matches(j[1]));
+  const lines = state.map(arr => { const n = arr.map(x => x[1]).filter(x => x !== 'No Topping'); return n.length ? n.join(', ') : 'None'; });
+  const parts = lines.filter(l => l !== 'None').join(', ');
+  const jp = JACKPOTS.find(j => !missing(j[1]).length);
   spins++; if (jp) wins++;
   document.getElementById('stats').textContent = `Spins ${spins}  |  Jackpots ${wins}`;
   let near = '';
   if (!jp) {
-    const opts = [];
-    JACKPOTS.forEach(j => { const miss = Object.keys(j[1]).filter(k => state[k][1] !== j[1][k]); if (miss.length === 1) opts.push([j[0], +miss[0]]); });
-    if (opts.length) { const [n, ri] = pick(opts); near = `<div class="near">So close to <b>${n}</b>. Hold the other reels and re-spin <b>${REELS[ri].key}</b>.</div>`; }
+    const o = JACKPOTS.filter(j => missing(j[1]).length === 1);
+    if (o.length) { const j = pick(o); near = `<div class="near">So close to <b>${j[0]}</b>. Hold the other reels and re-spin <b>${label(REELS[missing(j[1])[0]])}</b>.</div>`; }
   }
-  const title = jp ? jp[0] : 'My pizza';
   ticket.innerHTML = `
     ${jp ? '<div class="jp">JACKPOT</div>' : ''}
     <div class="big">${jp ? jp[0] + '!' : 'Your pizza'}</div>
     <div class="sub">${jp ? (PERSONAL.jackpotNotes[jp[0]] || PERSONAL.jackpotDefault) : pick(PERSONAL.okLines)}</div>
     ${moodLine()}
     ${near}
-    <ul>${REELS.map((r,i) => `<li><span>${r.key}</span><span>${name[i]}</span></li>`).join('')}</ul>
+    <ul>${REELS.map((r,i) => `<li><span>${label(r)}</span><span>${lines[i]}</span></li>`).join('')}</ul>
     <button class="share" id="share">Share my pizza</button>`;
-  document.getElementById('share').onclick = () => share(jp ? jp[0] : title, name);
+  document.getElementById('share').onclick = () => share(jp ? jp[0] : 'My pizza', parts);
   if (jp) { win(); cheer(); navigator.vibrate && navigator.vibrate([60,40,60,40,120]); }
   busy = false; spinBtn.disabled = false;
 }
@@ -297,7 +330,7 @@ function win(){
   [523,659,784].forEach((f,k) => tone(f,.35,'sine',k*.12,.08));
   for (let k = 0; k < 70; k++){
     const b = document.createElement('span'); b.className = 'bit';
-    b.style.background = pick(['#3a2f28','#cdbb9f','#8a9275','#e0c9a0']);
+    b.style.background = pick(['#f6efe2','#e2b34a','#5f6b34','#ffffff','#c8202a']);
     b.style.left = Math.random()*100 + 'vw';
     b.style.animationDuration = (2.2 + Math.random()*2) + 's';
     b.style.animationDelay = Math.random()*.8 + 's';
@@ -306,7 +339,7 @@ function win(){
 }
 
 function share(title, parts){
-  const text = PERSONAL.shareText.replace('{pizza}', title).replace('{parts}', parts.join(', '));
+  const text = PERSONAL.shareText.replace('{pizza}', title).replace('{parts}', parts);
   if (navigator.share) navigator.share({title:'Gan’s Pizzeria', text, url: location.href}).catch(()=>{});
   else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + location.href).then(() => { document.getElementById('share').textContent = 'Copied'; });
 }
